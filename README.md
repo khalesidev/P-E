@@ -9,7 +9,8 @@ Guía de estudio interactiva para el segundo parcial de Probabilidad y Estadíst
 ## Contenido
 
 ### Unidad 4 · Estimación puntual e intervalos de confianza
-- Combinación lineal de normales y Teorema Central del Límite
+![alt text](image-1.png)
+- Combinación lineal de normales y teorema central del límite
 - Propiedades de los estimadores (insesgamiento, eficiencia, ECM, consistencia)
 - Métodos de obtención: momentos y máxima verosimilitud
 - Tabla completa de intervalos de confianza para todos los casos evaluados en UTN-FRBA (media, proporción, varianza, diferencias y muestras apareadas)
@@ -17,12 +18,14 @@ Guía de estudio interactiva para el segundo parcial de Probabilidad y Estadíst
 - Ejercicio resuelto: temperaturas de unión de O-rings (Práctica 4 · Ejercicio 1)
 
 ### Unidad 5 · Pruebas de hipótesis paramétricas
+![alt text](image-2.png)
 - Reglas para plantear H₀ y H₁, y matriz de decisión con errores tipo I y II
 - Criterio del p-valor y fórmula de tamaño de muestra para controlar α y β
 - **Laboratorio de potencia:** visualiza las distribuciones bajo H₀ y H₁, el valor crítico, β y la potencia 1−β con sliders de µ₁, n, α y σ
 - Ejercicio resuelto con interpretación de salida de R: test t para la altura de espuma en shampoo (Práctica 5 · Ejercicio 11)
 
 ### Unidad 6 · Regresión lineal simple y correlación
+![alt text](image-3.png)
 - Supuestos del modelo lineal Normal (linealidad, homocedasticidad, independencia, normalidad de residuos)
 - Estimadores MCO: pendiente, ordenada, varianza residual, R² y test de significación de la pendiente
 - Tabla ANOVA de regresión
@@ -30,9 +33,11 @@ Guía de estudio interactiva para el segundo parcial de Probabilidad y Estadíst
 - Ejercicio resuelto con salida de R/Infostat
 
 ### Calculadora estadística
+![alt text](image-4.png)
 Calcula cuantiles Z, t, χ² y F directamente en el navegador.
 
 ### Simulacro de segundo parcial
+![alt text](image-5.png)
 Ejercicios tipo parcial con corrección automática e indicación del criterio de aprobación de UTN-FRBA (4 ejercicios prácticos con mínimo 2 correctos + 2 preguntas teóricas con mínimo 1 correcta).
 
 ---
