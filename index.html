@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Probabilidad y estadística · Guía interactiva para el segundo parcial (UTN-FRBA)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX para renderizado matemático impecable -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  
+  <!-- Chart.js para gráficos interactivos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            utn: {
+              dark: '#090f1e',
+              navy: '#0f1b38',
+              cobalt: '#1d4ed8',
+              cyan: '#06b6d4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+      background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
+      background-size: 24px 24px;
+    }
+
+    /* Fondo hero con malla geométrica sutil y degradados profundos */
+    .hero-mesh {
+      background-color: #080e1e;
+      background-image: 
+        radial-gradient(at 15% 15%, rgba(29, 78, 216, 0.42) 0px, transparent 52%),
+        radial-gradient(at 85% 20%, rgba(6, 182, 212, 0.28) 0px, transparent 48%),
+        radial-gradient(at 55% 85%, rgba(79, 70, 229, 0.35) 0px, transparent 55%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid-overlay {
+      background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+
+    /* Tarjetas con efecto glassmorphism suave y elevación elegante */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .glass-card:hover {
+      box-shadow: 0 12px 28px -4px rgba(29, 78, 216, 0.09), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      border-color: rgba(147, 197, 253, 0.85);
+    }
+
+    /* Estilo consola R / Infostat */
+    .r-output {
+      font-family: 'JetBrains Mono', monospace;
+      background: linear-gradient(145deg, #0b1120 0%, #111827 100%);
+      color: #e2e8f0;
+      border-left: 4px solid #38bdf8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Sliders personalizados */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Ocultar scrollbar en pestañas móviles */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Transición suave de pestañas */
+    .tab-panel {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Cabecera hero institucional renovada -->
+  <header class="hero-mesh text-white border-b border-slate-800/80 shadow-xl">
+    <div class="hero-grid-overlay">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 md:py-11">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-3 max-w-3xl">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-cyan-200">
+              <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-cyan-300"></i>
+              <span>Universidad Tecnológica Nacional · FRBA</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
+              Probabilidad y estadística · <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-300 to-indigo-300">Segundo parcial</span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Guía interactiva de estudio, laboratorios de simulación en tiempo real, salidas estilo R/Infostat y simulacro de evaluación para las unidades 4, 5 y 6.
+            </p>
+          </div>
+
+          <!-- Tarjeta de condiciones de aprobación -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 lg:max-w-xs shrink-0 shadow-lg">
+            <div class="flex items-center gap-2 text-xs font-semibold text-cyan-300 mb-2">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Criterio de aprobación (UTN-FRBA)</span>
+            </div>
+            <ul class="space-y-1.5 text-xs text-slate-200">
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                <span>4 ejercicios prácticos (mínimo 2 correctos)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                <span>2 preguntas teóricas (mínimo 1 correcta)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Justificación completa de supuestos</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de navegación pegajosa (Sentence Case estricto) -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-lg border-b border-slate-200/90 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5" role="tablist">
+        <button onclick="switchTab('u4')" id="tab-u4" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+          <span>Unidad 4 · Estimación e intervalos</span>
+        </button>
+        <button onclick="switchTab('u5')" id="tab-u5" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i data-lucide="git-compare" class="w-4 h-4"></i>
+          <span>Unidad 5 · Pruebas de hipótesis</span>
+        </button>
+        <button onclick="switchTab('u6')" id="tab-u6" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>Unidad 6 · Regresión lineal simple</span>
+        </button>
+        <button onclick="switchTab('calc')" id="tab-calc" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>Calculadora estadística</span>
+        </button>
+        <button onclick="switchTab('exam')" id="tab-exam" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Simulacro de segundo parcial</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenedor principal -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- UNIDAD 4: ESTIMACIÓN PUNTUAL E INTERVALOS DE CONFIANZA                -->
+    <!-- ===================================================================== -->
+    <section id="panel-u4" class="tab-panel space-y-8">
+      <!-- Encabezado de unidad -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mb-2">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            <span>Capítulo 4 · Inferencia paramétrica</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Estimación puntual e intervalos de confianza</h2>
+        </div>
+        <div class="text-xs text-slate-500 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+          Incluye combinación lineal de normales y Teorema Central del Límite
+        </div>
+      </div>
+
+      <!-- Bloque 1: Distribución en el muestreo y estimadores puntuales -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Combinación lineal y TCL -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-blue-600/10 text-blue-700">
+              <i data-lucide="sigma" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Combinación lineal y Teorema Central del Límite</h3>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Si $X_1, X_2, \dots, X_n$ son variables aleatorias independientes con $X_i \sim N(\mu_i, \sigma_i^2)$, toda combinación lineal $W = \sum_{i=1}^n a_i X_i + b$ tiene distribución exacta Normal:
+          </p>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center overflow-x-auto">
+            $$W \sim N\left(\sum_{i=1}^n a_i \mu_i + b \;,\; \sum_{i=1}^n a_i^2 \sigma_i^2\right)$$
+          </div>
+          <div class="space-y-2 text-sm text-slate-700">
+            <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100">
+              <span class="font-semibold text-blue-900">Teorema Central del Límite (TCL):</span> Si $X_1, \dots, X_n$ es una muestra aleatoria simple de cualquier distribución con media $\mu$ y varianza finita $\sigma^2$, para $n$ suficientemente grande ($n \ge 30$):
+              $$\bar{X} \stackrel{a}{\sim} N\left(\mu, \frac{\sigma^2}{n}\right) \qquad \text{y} \qquad T_n = \sum_{i=1}^n X_i \stackrel{a}{\sim} N(n\mu, n\sigma^2)$$
+            </div>
+          </div>
+        </div>
+
+        <!-- Propiedades de un buen estimador y métodos -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-indigo-600/10 text-indigo-700">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Propiedades de los estimadores y métodos de obtención</h3>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-600">
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
+              <span><strong class="text-slate-800">Insesgamiento:</strong> $E(\hat{\theta}) = \theta$. El sesgo se define como $B(\hat{\theta}) = E(\hat{\theta}) - \theta$.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
+              <span><strong class="text-slate-800">Eficiencia:</strong> Entre dos estimadores insesgados, es más eficiente el de menor varianza $V(\hat{\theta})$.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
+              <span><strong class="text-slate-800">Error cuadrático medio ($ECM$):</strong> $ECM(\hat{\theta}) = E[(\hat{\theta}-\theta)^2] = V(\hat{\theta}) + [B(\hat{\theta})]^2$.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
+              <span><strong class="text-slate-800">Consistencia y suficiencia:</strong> Consistente si $\lim_{n \to \infty} ECM(\hat{\theta}) = 0$. Suficiente si agota toda la información muestral sobre $\theta$.</span>
+            </li>
+          </ul>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-800 mb-1">Método de los momentos</p>
+              <p class="text-slate-600">Iguala momentos poblacionales $E(X^k)$ con momentos muestrales $\frac{1}{n}\sum X_i^k$.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-800 mb-1">Máxima verosimilitud (EMV)</p>
+              <p class="text-slate-600">Maximiza $L(\theta) = \prod f(x_i; \theta)$ derivando $\ln L(\theta)$ respecto a $\theta$.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla completa de intervalos de confianza -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-cyan-600/10 text-cyan-700">
+              <i data-lucide="table" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Resumen de intervalos de confianza de nivel $1 - \alpha$</h3>
+          </div>
+          <span class="text-xs font-medium text-slate-500">Todos los casos evaluados en UTN-FRBA</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs">
+                <th class="py-3 px-4 font-semibold">Parámetro</th>
+                <th class="py-3 px-4 font-semibold">Condiciones / supuestos</th>
+                <th class="py-3 px-4 font-semibold">Fórmula del intervalo de confianza</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 px-4 font-semibold text-slate-800">Media $\mu$ ($\sigma^2$ conocida)</td>
+                <td class="py-3 px-4 text-slate-600 text-xs">Población Normal o $n \ge 30$ (TCL)</td>
+                <td class="py-3 px-4">$\bar{x} \pm z_{1-\alpha/2} \cdot \dfrac{\sigma}{\sqrt{n}}$</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 px-4 font-semibold text-slate-800">Media $\mu$ ($\sigma^2$ desconocida)</td>
+                <td class="py-3 px-4 text-slate-600 text-xs">Población Normal (verificar Shapiro-Wilks)</td>
+                <td class="py-3 px-4">$\bar{x} \pm t_{n-1;\,1-\alpha/2} \cdot \dfrac{s}{\sqrt{n}}$</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 px-4 font-semibold text-slate-800">Proporción $p$</td>
+                <td class="py-3 px-4 text-slate-600 text-xs">Muestra grande ($n\hat{p} \ge 5$ y $n(1-\hat{p}) \ge 5$)</td>
+                <td class="py-3 px-4">$\hat{p} \pm z_{1-\alpha/2} \cdot \sqrt{\dfrac{\hat{p}(1-\hat{p})}{n}}$</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 px-4 font-semibold text-slate-800">Varianza $\sigma^2$</td>
+                <td class="py-3 px-4 text-slate-600 text-xs">Población estrictamente Normal</td>
+                <td class="py-3 px-4">$\left[\dfrac{(n-1)s^2}{\chi^2_{n-1;\,1-\alpha/2}} \;,\; \dfrac{(n-1)s^2}{\chi^2_{n-1;\,\alpha/2}}\right]$</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 px-4 font-semibold text-slate-800">Diferencia $\mu_1 - \mu_2$ ($\sigma_1^2, \sigma_2^2$ desc. iguales)</td>
+                <td class="py-3 px-4 text-slate-600 text-xs">Poblaciones Normales independientes, $\sigma_1^2 = \sigma_2^2$</td>
+                <td class="py-3 px-4">$(\bar{x}_1 - \bar{x}_2) \pm t_{n_1+n_2-2;\,1-\alpha/2} \cdot s_p \sqrt{\dfrac{1}{n_1} + \dfrac{1}{n_2}}$</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 px-4 font-semibold text-slate-800">Diferencia $\mu_D$ (muestras apareadas)</td>
+                <td class="py-3 px-4 text-slate-600 text-xs">$D_i = X_{1i} - X_{2i} \sim N(\mu_D, \sigma_D^2)$</td>
+                <td class="py-3 px-4">$\bar{d} \pm t_{n-1;\,1-\alpha/2} \cdot \dfrac{s_d}{\sqrt{n}}$</td>
+              </tr>
+              <tr class="hover:bg-blue-50/40">
+                <td class="py-3 px-4 font-semibold text-slate-800">Diferencia de proporciones $p_1 - p_2$</td>
+                <td class="py-3 px-4 text-slate-600 text-xs">Muestras independientes grandes</td>
+                <td class="py-3 px-4">$(\hat{p}_1 - \hat{p}_2) \pm z_{1-\alpha/2} \cdot \sqrt{\dfrac{\hat{p}_1(1-\hat{p}_1)}{n_1} + \dfrac{\hat{p}_2(1-\hat{p}_2)}{n_2}}$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Simulador interactivo de 25 intervalos de confianza -->
+      <div class="glass-card rounded-2xl p-6 space-y-6 border-t-4 border-t-blue-600">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-blue-600 mb-1">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              <span>Laboratorio de simulación frecuentista</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">Cobertura real de 25 intervalos de confianza para $\mu = 50$</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Observa cómo la longitud del intervalo disminuye al aumentar $n$ o reducir la confianza $1-\alpha$, y cómo cambia al usar $s$ muestral ($t_{n-1}$) frente a $\sigma$ conocida ($Z$).
+            </p>
+          </div>
+          <button onclick="simulateConfidenceIntervals()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all shrink-0">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Generar 25 muestras nuevas</span>
+          </button>
+        </div>
+
+        <!-- Controles deslizantes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Nivel de confianza ($1-\alpha$)</span>
+              <span id="ci-conf-val" class="text-blue-700 font-mono">95%</span>
+            </div>
+            <input type="range" id="ci-conf" min="80" max="99" step="1" value="95" class="w-full" oninput="updateCISimulation()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Tamaño muestral ($n$)</span>
+              <span id="ci-n-val" class="text-blue-700 font-mono">16</span>
+            </div>
+            <input type="range" id="ci-n" min="5" max="100" step="1" value="16" class="w-full" oninput="updateCISimulation()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Desvío poblacional ($\sigma$)</span>
+              <span id="ci-sigma-val" class="text-blue-700 font-mono">8.0</span>
+            </div>
+            <input type="range" id="ci-sigma" min="2" max="20" step="0.5" value="8" class="w-full" oninput="updateCISimulation()">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Estadístico pivote</label>
+            <select id="ci-dist" onchange="updateCISimulation()" class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg text-slate-800 focus:ring-2 focus:ring-blue-500">
+              <option value="Z">Normal estándar Z (σ conocida)</option>
+              <option value="t">Student t con n-1 gl (σ desconocida)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Indicadores de resultado y gráfico Chart.js -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-center">
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+              <p class="text-xs font-semibold text-emerald-800">Intervalos que contienen a $\mu = 50$</p>
+              <p id="ci-hit-count" class="text-2xl font-extrabold text-emerald-700 font-mono mt-1">24 / 25 (96%)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+              <p class="text-xs font-semibold text-rose-800">Intervalos que fallan (error $\alpha$)</p>
+              <p id="ci-miss-count" class="text-2xl font-extrabold text-rose-700 font-mono mt-1">1 / 25 (4%)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-100 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-700">Amplitud promedio del intervalo</p>
+              <p id="ci-avg-len" class="text-lg font-bold text-slate-900 font-mono mt-1">7.84 unidades</p>
+            </div>
+          </div>
+          <div class="lg:col-span-3 h-80 bg-white p-3 rounded-xl border border-slate-200">
+            <canvas id="ciChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ejercicio resuelto de la guía UTN-FRBA -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">Ejercicio resuelto</span>
+          <h3 class="text-lg font-bold text-slate-900">Temperaturas de unión de los O-rings (Práctica 4 · Ejercicio 1)</h3>
+        </div>
+        <p class="text-sm text-slate-600">
+          En una muestra de $n = 20$ lanzamientos de prueba de motores de transbordador espacial, se obtuvo $\bar{x} = 63.35\;{}^\circ\text{F}$ y desvío estándar muestral $s = 15.25\;{}^\circ\text{F}$. Suponiendo normalidad, construir un intervalo de confianza del $95\%$ para la temperatura media real $\mu$ e indicar qué ocurre si se elimina el valor atípico $91\;{}^\circ\text{F}$.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <p class="font-bold text-slate-800">1. Con todos los datos ($n = 20$)</p>
+            <p class="text-slate-600">Como $\sigma$ es desconocida, usamos $t_{19;\,0.975} = 2.093$:</p>
+            <p class="font-mono text-xs bg-white p-2.5 rounded-lg border border-slate-200">
+              IC(95%) = 63.35 ± 2.093 · (15.25 / √20) = [56.21 ; 70.49] °F
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <p class="font-bold text-slate-800">2. Eliminando el valor atípico $91$ ($n = 19$)</p>
+            <p class="text-slate-600">La media baja a $\bar{x} = 61.89$ y el desvío a $s = 14.17$ ($t_{18;\,0.975} = 2.101$):</p>
+            <p class="font-mono text-xs bg-white p-2.5 rounded-lg border border-slate-200">
+              IC(95%) = 61.89 ± 2.101 · (14.17 / √19) = [55.06 ; 68.72] °F
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- UNIDAD 5: PRUEBAS DE HIPÓTESIS PARAMÉTRICAS                           -->
+    <!-- ===================================================================== -->
+    <section id="panel-u5" class="tab-panel hidden space-y-8">
+      <!-- Encabezado de unidad -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mb-2">
+            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+            <span>Capítulo 5 · Contraste de hipótesis</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Pruebas de hipótesis paramétricas, errores y potencia</h2>
+        </div>
+        <div class="text-xs text-slate-500 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+          Incluye curvas de potencia, errores $\alpha$ y $\beta$ y lectura de salidas de R
+        </div>
+      </div>
+
+      <!-- Matriz de decisiones y definiciones clave -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-emerald-600/10 text-emerald-700">
+              <i data-lucide="scale" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Reglas para plantear hipótesis y matriz de decisión</h3>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            La hipótesis nula ($H_0$) representa el estado de referencia o igualdad y <strong>siempre contiene el signo igual</strong> ($=$, $\le$ o $\ge$). La hipótesis alternativa ($H_1$) refleja la afirmación que se desea demostrar con evidencia empírica ($>$, $<$ o $\neq$).
+          </p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="p-3">Decisión muestral</th>
+                  <th class="p-3">$H_0$ es verdadera</th>
+                  <th class="p-3">$H_0$ es falsa ($H_1$ cierta)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">No rechazar $H_0$</td>
+                  <td class="p-3 text-emerald-700 font-medium">Decisión correcta ($1 - \alpha$)</td>
+                  <td class="p-3 text-amber-700 font-semibold bg-amber-50/70">Error Tipo II ($\beta$)</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Rechazar $H_0$</td>
+                  <td class="p-3 text-rose-700 font-semibold bg-rose-50/70">Error Tipo I ($\alpha$, significación)</td>
+                  <td class="p-3 text-blue-700 font-semibold bg-blue-50/70">Potencia del test ($1 - \beta$)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-teal-600/10 text-teal-700">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Criterio del $p$-valor y diseño de muestra</h3>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600">
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+              <p class="font-bold text-emerald-900 mb-1">¿Qué es el $p$-valor?</p>
+              <p class="text-xs leading-relaxed text-emerald-950">
+                Es la probabilidad, asumiendo que $H_0$ es verdadera, de obtener un valor del estadístico de prueba tan o más extremo en favor de $H_1$ que el observado en la muestra. <strong>Regla práctica:</strong> si $p\text{-valor} \le \alpha$, se rechaza $H_0$.
+              </p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-800 mb-1">Tamaño de muestra para controlar $\alpha$ y $\beta$</p>
+              <p class="text-xs text-slate-600 mb-2">
+                Para un test unilateral sobre la media $\mu$ con $\sigma$ conocida, si se exige nivel $\alpha$ en $\mu_0$ y potencia $1-\beta$ en $\mu_1$:
+              </p>
+              <div class="text-center font-mono text-xs bg-white py-2 px-3 rounded-lg border border-slate-200">
+                $$n = \left\lceil \left(\frac{(z_{1-\alpha} + z_{1-\beta})\cdot \sigma}{\mu_1 - \mu_0}\right)^2 \right\rceil$$
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Laboratorio interactivo de curvas H0 vs H1 y potencia -->
+      <div class="glass-card rounded-2xl p-6 space-y-6 border-t-4 border-t-emerald-600">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 mb-1">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              <span>Laboratorio interactivo de contraste y potencia</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">Distribuciones bajo $H_0$ ($\mu_0 = 50$) y bajo $H_1$ ($\mu_1$)</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Explora visualmente el compromiso entre el nivel de significación $\alpha$ (cola roja), el error de tipo II $\beta$ (área ámbar a la izquierda del valor crítico) y la potencia $1-\beta$ (área azul bajo $H_1$).
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles del laboratorio de hipótesis -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Media alternativa ($\mu_1$)</span>
+              <span id="ht-mu1-val" class="text-emerald-700 font-mono">53.0</span>
+            </div>
+            <input type="range" id="ht-mu1" min="50.5" max="57" step="0.2" value="53.0" class="w-full" oninput="updateHypothesisChart()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Tamaño muestral ($n$)</span>
+              <span id="ht-n-val" class="text-emerald-700 font-mono">25</span>
+            </div>
+            <input type="range" id="ht-n" min="5" max="100" step="1" value="25" class="w-full" oninput="updateHypothesisChart()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Significación ($\alpha$)</span>
+              <span id="ht-alpha-val" class="text-emerald-700 font-mono">0.05</span>
+            </div>
+            <input type="range" id="ht-alpha" min="0.01" max="0.15" step="0.01" value="0.05" class="w-full" oninput="updateHypothesisChart()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Desvío ($\sigma$)</span>
+              <span id="ht-sigma-val" class="text-emerald-700 font-mono">6.0</span>
+            </div>
+            <input type="range" id="ht-sigma" min="2" max="12" step="0.5" value="6" class="w-full" oninput="updateHypothesisChart()">
+          </div>
+        </div>
+
+        <!-- Métricas calculadas y canvas Chart.js -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-center">
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">
+              <p class="text-xs font-semibold text-slate-600">Valor crítico ($VC$ para $\bar{X}$)</p>
+              <p id="ht-vc-out" class="text-xl font-extrabold text-slate-900 font-mono mt-0.5">51.97</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+              <p class="text-xs font-semibold text-rose-800">Error Tipo I ($\alpha$)</p>
+              <p id="ht-alpha-out" class="text-xl font-extrabold text-rose-700 font-mono mt-0.5">5.0%</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <p class="text-xs font-semibold text-amber-800">Error Tipo II ($\beta$)</p>
+              <p id="ht-beta-out" class="text-xl font-extrabold text-amber-700 font-mono mt-0.5">19.6%</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+              <p class="text-xs font-semibold text-blue-800">Potencia del test ($1 - \beta$)</p>
+              <p id="ht-power-out" class="text-xl font-extrabold text-blue-700 font-mono mt-0.5">80.4%</p>
+            </div>
+          </div>
+          <div class="lg:col-span-3 h-80 bg-white p-3 rounded-xl border border-slate-200">
+            <canvas id="hypothesisChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ejercicio resuelto con salida de R -->
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Interpretación de salida de R</span>
+          <h3 class="text-lg font-bold text-slate-900">Altura de espuma en shampoo (Práctica 5 · Ejercicio 11)</h3>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <div class="space-y-3 text-sm text-slate-600">
+            <p>
+              Una compañía desea verificar si la altura media de la espuma supera los $180\text{ mm}$ ($H_0: \mu \le 180$ vs. $H_1: \mu > 180$) con una muestra de $n = 24$ observaciones normales.
+            </p>
+            <ul class="space-y-1.5 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <li><strong>Estadístico observado:</strong> $t_{\text{obs}} = 0.81221$ con $23$ grados de libertad.</li>
+              <li><strong>Decisión al $5\%$:</strong> Como $p\text{-valor} = 0.2123 > \alpha = 0.05$, <strong>no se rechaza $H_0$</strong>.</li>
+              <li><strong>Conclusión:</strong> No existe evidencia muestral suficiente para afirmar que la altura media supere los $180\text{ mm}$.</li>
+            </ul>
+          </div>
+          <pre class="r-output p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">
+One Sample t-test
+
+data:  muestra
+t = 0.81221, df = 23, p-value = 0.2123
+alternative hypothesis: true mean is greater than 180
+95 percent confidence interval:
+ 173.7642      Inf
+sample estimates:
+mean of x 
+   185.62</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- UNIDAD 6: REGRESIÓN LINEAL SIMPLE Y CORRELACIÓN                       -->
+    <!-- ===================================================================== -->
+    <section id="panel-u6" class="tab-panel hidden space-y-8">
+      <!-- Encabezado de unidad -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-violet-100 text-violet-800 mb-2">
+            <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>
+            <span>Capítulo 6 · Modelización lineal</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Regresión lineal simple y correlación</h2>
+        </div>
+        <div class="text-xs text-slate-500 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+          Mínimos cuadrados ordinarios, diagnóstico de residuos e intervalos
+        </div>
+      </div>
+
+      <!-- Supuestos del modelo lineal Normal y ecuaciones MCO -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-violet-600/10 text-violet-700">
+              <i data-lucide="check-square" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Supuestos del modelo lineal Normal</h3>
+          </div>
+          <p class="text-sm text-slate-600">
+            El modelo postula que $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ para $i = 1, \dots, n$, donde los errores aleatorios $\varepsilon_i$ verifican:
+          </p>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex items-start gap-2.5">
+              <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-mono text-xs font-bold mt-0.5">1</span>
+              <span><strong>Linealidad y esperanza nula:</strong> $E(\varepsilon_i) = 0 \implies E(Y \mid X = x_i) = \beta_0 + \beta_1 x_i$.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-mono text-xs font-bold mt-0.5">2</span>
+              <span><strong>Homocedasticidad:</strong> Varianza constante $V(\varepsilon_i) = \sigma^2$ para todo valor de $x_i$ (se verifica en el gráfico de residuos vs. predichos).</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-mono text-xs font-bold mt-0.5">3</span>
+              <span><strong>Independencia:</strong> Los errores $\varepsilon_i$ son independientes entre sí ($\text{Cov}(\varepsilon_i, \varepsilon_j) = 0$).</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-mono text-xs font-bold mt-0.5">4</span>
+              <span><strong>Normalidad:</strong> $\varepsilon_i \sim N(0, \sigma^2)$ (se contrasta mediante el test de Shapiro-Wilks sobre los residuos $e_i$).</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-purple-600/10 text-purple-700">
+              <i data-lucide="function-square" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Estimadores MCO, bondad de ajuste y predicción</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-800 mb-1">Pendiente y ordenada MCO</p>
+              <p>$$b_1 = \frac{S_{xy}}{S_{xx}}, \quad b_0 = \bar{y} - b_1 \bar{x}$$</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-800 mb-1">Varianza residual ($CM_{\text{error}}$)</p>
+              <p>$$s^2 = \frac{SCE}{n - 2} = \frac{\sum (y_i - \hat{y}_i)^2}{n - 2}$$</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-800 mb-1">Coeficiente de determinación</p>
+              <p>$$R^2 = \frac{SCR}{SCT} = 1 - \frac{SCE}{SCT} = r^2$$</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-800 mb-1">Significación de la pendiente</p>
+              <p>$$T_{\text{obs}} = \frac{b_1}{s / \sqrt{S_{xx}}} \sim t_{n-2}$$</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-violet-50/80 border border-violet-200 text-xs space-y-1.5">
+            <p class="font-bold text-violet-900">Diferencia entre intervalo de confianza e intervalo de predicción en $x_0$:</p>
+            <p class="text-slate-700">
+              El <strong>intervalo de confianza para $E(Y \mid x_0)$</strong> usa error estándar $s\sqrt{\frac{1}{n} + \frac{(x_0-\bar{x})^2}{S_{xx}}}$, mientras que el <strong>intervalo de predicción para una observación individual $Y_0$</strong> agrega el término $+1$ dentro de la raíz, por lo que <strong>siempre tiene mayor amplitud</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Laboratorio interactivo de Regresión Lineal Simple (Datasets reales UTN-FRBA) -->
+      <div class="glass-card rounded-2xl p-6 space-y-6 border-t-4 border-t-violet-600">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-violet-700 mb-1">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+              <span>Laboratorio interactivo de regresión y diagnóstico</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">Ajuste MCO, centroide $(\bar{x}, \bar{y})$ y análisis de puntos influyentes</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Selecciona casos reales de la guía práctica de UTN-FRBA. En el ejercicio de <strong>Superficie vs. peso</strong>, activa o desactiva la observación 6 para observar cómo cambia drásticamente la pendiente estimada.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="reg-dataset" onchange="loadRegressionDataset()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 shadow-sm focus:ring-2 focus:ring-violet-500">
+              <option value="cobre">Práctica 6 · Ej. 1: Concentración de cobre vs. níquel (n=14)</option>
+              <option value="piezas">Práctica 6 · Ej. 12: Superficie vs. peso de piezas (punto 6 influyente)</option>
+              <option value="banel">Examen parcial: Usuarios conectados vs. demora cajero Banel</option>
+              <option value="nieve">Práctica 6 · Ej. 4: Agua nieve vs. afluencia río Salado</option>
+            </select>
+            <button id="toggle-outlier-btn" onclick="toggleOutlierPoint6()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition-all">
+              <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+              <span id="toggle-outlier-text">Excluir observación 6 (61.4; 68.7)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjetas de resumen del modelo -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Recta estimada $\hat{y} = b_0 + b_1 x$</p>
+            <p id="reg-eq-out" class="text-sm sm:text-base font-extrabold text-violet-800 font-mono mt-1">ŷ = 15.85 + 2.26x</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Determinación $R^2$ / Correlación $r$</p>
+            <p id="reg-r2-out" class="text-sm sm:text-base font-extrabold text-slate-900 font-mono mt-1">R² = 83.6% (r = 0.914)</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Estadístico $T_{\text{obs}}$ (pendiente)</p>
+            <p id="reg-t-out" class="text-sm sm:text-base font-extrabold text-slate-900 font-mono mt-1">T = 7.81 (p &lt; 0.0001)</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Centroide $(\bar{x}, \bar{y})$ y desvío $s$</p>
+            <p id="reg-cent-out" class="text-sm sm:text-base font-extrabold text-slate-900 font-mono mt-1">(13.00 ; 45.25) · s = 5.96</p>
+          </div>
+        </div>
+
+        <!-- Dos gráficos sincronizados -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-800">Diagrama de dispersión, recta MCO y centroide</h4>
+              <span class="text-[11px] text-slate-500">La recta siempre pasa por $(\bar{x}, \bar{y})$</span>
+            </div>
+            <div class="h-72">
+              <canvas id="regScatterChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-slate-800">Diagnóstico: residuos estudentizados vs. predichos</h4>
+              <span class="text-[11px] text-slate-500">Bandas de referencia en $\pm 2$</span>
+            </div>
+            <div class="h-72">
+              <canvas id="regResidualChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CALCULADORA ESTADÍSTICA INTERACTIVA                                   -->
+    <!-- ===================================================================== -->
+    <section id="panel-calc" class="tab-panel hidden space-y-8">
+      <div class="border-b border-slate-200 pb-5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-100 text-cyan-800 mb-2">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+          <span>Herramienta de verificación</span>
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Calculadora estadística interactiva</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Calcula intervalos de confianza, estadísticos de contraste con su $p$-valor y regresiones lineales simples con formato de salida tipo Infostat/R.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Módulo A: Intervalo de confianza y test para la media -->
+        <div class="glass-card rounded-2xl p-6 space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-blue-600/10 text-blue-700">
+              <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Intervalo de confianza y prueba para una media $\mu$</h3>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Media muestral ($\bar{x}$)</label>
+              <input type="number" id="calc-xbar" value="185.62" step="any" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Desvío ($s$ o $\sigma$)</label>
+              <input type="number" id="calc-sd" value="33.90" step="any" min="0.0001" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tamaño ($n$)</label>
+              <input type="number" id="calc-n" value="24" min="2" step="1" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Valor nulo ($\mu_0$)</label>
+              <input type="number" id="calc-mu0" value="180" step="any" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nivel $\alpha$</label>
+              <select id="calc-alpha" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono bg-white">
+                <option value="0.01">0.01 (99%)</option>
+                <option value="0.05" selected>0.05 (95%)</option>
+                <option value="0.10">0.10 (90%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Distribución / Cola</label>
+              <select id="calc-type" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="t-two">t-Student · Bilateral (≠)</option>
+                <option value="t-greater" selected>t-Student · Derecha (&gt;)</option>
+                <option value="t-less">t-Student · Izquierda (&lt;)</option>
+                <option value="z-two">Normal Z · Bilateral (≠)</option>
+                <option value="z-greater">Normal Z · Derecha (&gt;)</option>
+                <option value="z-less">Normal Z · Izquierda (&lt;)</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="runMeanCalculator()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md transition-all">
+            Calcular intervalo y contraste
+          </button>
+
+          <pre id="calc-mean-output" class="r-output p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"></pre>
+        </div>
+
+        <!-- Módulo B: Regresión lineal simple desde datos crudos -->
+        <div class="glass-card rounded-2xl p-6 space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-violet-600/10 text-violet-700">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Regresión lineal simple desde vectores $X$ e $Y$</h3>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Valores de $X$ (separados por comas o espacios)</label>
+              <input type="text" id="calc-reg-x" value="100, 151, 202, 204, 252, 307, 309" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Valores de $Y$ (misma cantidad de observaciones)</label>
+              <input type="text" id="calc-reg-y" value="1.0, 1.2, 2.0, 2.1, 2.2, 2.5, 2.6" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono">
+            </div>
+          </div>
+
+          <button onclick="runRegressionCalculator()" class="w-full py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold shadow-md transition-all">
+            Estimar modelo MCO y tabla ANOVA
+          </button>
+
+          <pre id="calc-reg-output" class="r-output p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SIMULACRO DE SEGUNDO PARCIAL UTN-FRBA                                 -->
+    <!-- ===================================================================== -->
+    <section id="panel-exam" class="tab-panel hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 mb-2">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+            <span>Autoevaluación con ejercicios reales de cátedra</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Simulacro de segundo parcial (UTN-FRBA)</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Estructura oficial: 4 ejercicios prácticos y 2 preguntas teóricas. Selecciona una opción en cada consigna para verificar tu razonamiento.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-xs font-semibold text-slate-700">
+            Puntaje: <span id="exam-score" class="text-indigo-700 font-mono font-bold text-sm">0 / 6</span>
+          </div>
+          <button onclick="resetExam()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-all">
+            Reiniciar simulacro
+          </button>
+        </div>
+      </div>
+
+      <div id="exam-questions-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Se renderiza dinámicamente con JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página institucional -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2 text-slate-300 font-medium">
+        <i data-lucide="book-open" class="w-4 h-4 text-cyan-400"></i>
+        <span>Probabilidad y estadística · Material de estudio para el segundo parcial (UTN-FRBA)</span>
+      </div>
+      <div>
+        Unidades 4, 5 y 6 · Estimación, pruebas de hipótesis y regresión lineal simple
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA MATEMÁTICA, GRÁFICOS Y SIMULADORES EN JAVASCRIPT               -->
+  <!-- ===================================================================== -->
+  <script>
+    // Inicializar íconos Lucide
+    lucide.createIcons();
+
+    // -----------------------------------------------------------------------
+    // 1. NAVEGACIÓN ENTRE PESTAÑAS
+    // -----------------------------------------------------------------------
+    function switchTab(tabId) {
+      const panels = ['u4', 'u5', 'u6', 'calc', 'exam'];
+      panels.forEach(id => {
+        const panel = document.getElementById(`panel-${id}`);
+        const btn = document.getElementById(`tab-${id}`);
+        if (id === tabId) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/20');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'hover:text-slate-900');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/20');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'hover:text-slate-900');
+        }
+      });
+
+      // Re-renderizar fórmulas matemáticas si es necesario
+      if (window.renderMathInElement) {
+        renderMathInElement(document.getElementById(`panel-${tabId}`), {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }]
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. UTILIDADES DE DISTRIBUCIONES PROBABILÍSTICAS (Z, t-Student, Normal)
+    // -----------------------------------------------------------------------
+    // Función de distribución acumulada Normal estándar Phi(z)
+    function normalCDF(z) {
+      const sign = z < 0 ? -1 : 1;
+      const x = Math.abs(z) / Math.sqrt(2);
+      const t = 1 / (1 + 0.3275911 * x);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429;
+      const erf = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return 0.5 * (1 + sign * erf);
+    }
+
+    // Densidad Normal N(mu, sigma^2)
+    function normalPDF(x, mu, sigma) {
+      const coef = 1 / (sigma * Math.sqrt(2 * Math.PI));
+      const exp = -0.5 * Math.pow((x - mu) / sigma, 2);
+      return coef * Math.exp(exp);
+    }
+
+    // Cuantil Normal estándar inverso (aproximación racional de Beasley-Springer-Moro)
+    function normalInv(p) {
+      if (p <= 0) return -Infinity;
+      if (p >= 1) return Infinity;
+      const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+                 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+      const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+                 6.680131188771972e+01, -1.328068155288572e+01];
+      const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+                 -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+      const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+      const pLow = 0.02425, pHigh = 1 - pLow;
+      let q, r;
+      if (p < pLow) {
+        q = Math.sqrt(-2 * Math.log(p));
+        return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+               ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+      } else if (p <= pHigh) {
+        q = p - 0.5;
+        r = q * q;
+        return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+               (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+      } else {
+        q = Math.sqrt(-2 * Math.log(1 - p));
+        return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+      }
+    }
+
+    // Aproximación precisa del cuantil t-Student (Cornish-Fisher)
+    function tInv(p, df) {
+      const z = normalInv(p);
+      if (df > 200) return z;
+      const g1 = (Math.pow(z, 3) + z) / 4;
+      const g2 = (5 * Math.pow(z, 5) + 16 * Math.pow(z, 3) + 3 * z) / 96;
+      const g3 = (3 * Math.pow(z, 7) + 19 * Math.pow(z, 5) + 17 * Math.pow(z, 3) - 15 * z) / 384;
+      return z + g1 / df + g2 / (df * df) + g3 / Math.pow(df, 3);
+    }
+
+    // CDF aproximada de t-Student
+    function tCDF(t, df) {
+      if (df > 200) return normalCDF(t);
+      const x = df / (df + t * t);
+      // Función beta incompleta regularizada por serie/fracción continua
+      const ibeta = regIncompleteBeta(df / 2, 0.5, x);
+      return t >= 0 ? 1 - 0.5 * ibeta : 0.5 * ibeta;
+    }
+
+    function logGamma(z) {
+      const cof = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+                   -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+      let x = z, y = z, tmp = x + 5.5;
+      tmp -= (x + 0.5) * Math.log(tmp);
+      let ser = 1.000000000190015;
+      for (let j = 0; j <= 5; j++) ser += cof[j] / ++y;
+      return -tmp + Math.log(2.5066282746310005 * ser / x);
+    }
+
+    function betacf(a, b, x) {
+      const MAXIT = 100, EPS = 3e-7, FPMIN = 1e-30;
+      let qab = a + b, qap = a + 1, qam = a - 1;
+      let c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < FPMIN) d = FPMIN;
+      d = 1 / d;
+      let h = d;
+      for (let m = 1; m <= MAXIT; m++) {
+        let m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c;
+        if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c;
+        if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        let del = d * c;
+        h *= del;
+        if (Math.abs(del - 1.0) < EPS) break;
+      }
+      return h;
+    }
+
+    function regIncompleteBeta(a, b, x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+      return 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+
+    // Generador Box-Muller Normal estándar
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. SIMULADOR DE 25 INTERVALOS DE CONFIANZA (UNIDAD 4)
+    // -----------------------------------------------------------------------
+    let ciSamples = [];
+    let ciChartInstance = null;
+
+    function simulateConfidenceIntervals() {
+      // Generar 25 muestras estandarizadas (z_bar y factor s/sigma) para mantener coherencia al mover sliders
+      ciSamples = [];
+      for (let i = 0; i < 25; i++) {
+        // Generamos zMean ~ N(0,1) y chiSqRatio ~ sqrt(chi2_df / df) simulado con n=30 base
+        const zMean = randNormal();
+        const sRatio = Math.sqrt(Math.max(0.35, 1 + 0.28 * randNormal()));
+        ciSamples.push({ zMean, sRatio });
+      }
+      updateCISimulation();
+    }
+
+    function updateCISimulation() {
+      const conf = parseInt(document.getElementById('ci-conf').value, 10);
+      const n = parseInt(document.getElementById('ci-n').value, 10);
+      const sigma = parseFloat(document.getElementById('ci-sigma').value);
+      const distType = document.getElementById('ci-dist').value;
+
+      document.getElementById('ci-conf-val').textContent = `${conf}%`;
+      document.getElementById('ci-n-val').textContent = n;
+      document.getElementById('ci-sigma-val').textContent = sigma.toFixed(1);
+
+      const alpha = 1 - conf / 100;
+      const crit = distType === 'Z' ? normalInv(1 - alpha / 2) : tInv(1 - alpha / 2, n - 1);
+      const muTrue = 50;
+
+      let hits = 0;
+      let totalLen = 0;
+      const hitBars = [];
+      const missBars = [];
+      const labels = [];
+
+      ciSamples.forEach((sample, idx) => {
+        labels.push(`M${idx + 1}`);
+        const xBar = muTrue + sample.zMean * (sigma / Math.sqrt(n));
+        const sdUsed = distType === 'Z' ? sigma : sigma * sample.sRatio;
+        const margin = crit * (sdUsed / Math.sqrt(n));
+        const low = xBar - margin;
+        const high = xBar + margin;
+        totalLen += (high - low);
+
+        const contains = (low <= muTrue && high >= muTrue);
+        if (contains) {
+          hits++;
+          hitBars.push([low, high]);
+          missBars.push(null);
+        } else {
+          hitBars.push(null);
+          missBars.push([low, high]);
+        }
+      });
+
+      const misses = 25 - hits;
+      document.getElementById('ci-hit-count').textContent = `${hits} / 25 (${Math.round((hits / 25) * 100)}%)`;
+      document.getElementById('ci-miss-count').textContent = `${misses} / 25 (${Math.round((misses / 25) * 100)}%)`;
+      document.getElementById('ci-avg-len').textContent = `${(totalLen / 25).toFixed(2)} unidades`;
+
+      const ctx = document.getElementById('ciChart').getContext('2d');
+      if (ciChartInstance) ciChartInstance.destroy();
+
+      // Plugin para dibujar línea vertical roja punteada en mu = 50
+      const muLinePlugin = {
+        id: 'muLine',
+        afterDraw(chart) {
+          const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+          const xPos = x.getPixelForValue(muTrue);
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.moveTo(xPos, top);
+          ctx.lineTo(xPos, bottom);
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText('μ = 50', xPos + 6, top + 14);
+          ctx.restore();
+        }
+      };
+
+      ciChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Contiene a μ = 50',
+              data: hitBars,
+              backgroundColor: 'rgba(16, 185, 129, 0.78)',
+              borderColor: '#059669',
+              borderWidth: 1.5,
+              borderRadius: 4,
+              barPercentage: 0.65
+            },
+            {
+              label: 'No contiene a μ (error α)',
+              data: missBars,
+              backgroundColor: 'rgba(244, 63, 94, 0.85)',
+              borderColor: '#e11d48',
+              borderWidth: 1.5,
+              borderRadius: 4,
+              barPercentage: 0.65
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 180 },
+          plugins: {
+            legend: { position: 'top', labels: { font: { size: 11, family: 'Plus Jakarta Sans' } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const raw = ctx.raw;
+                  if (!raw) return '';
+                  return `${ctx.dataset.label}: [${raw[0].toFixed(2)} ; ${raw[1].toFixed(2)}]`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 35,
+              max: 65,
+              title: { display: true, text: 'Valores estimados del parámetro μ', font: { size: 11, weight: 'bold' } }
+            },
+            y: {
+              stacked: true,
+              ticks: { font: { size: 9, family: 'JetBrains Mono' } }
+            }
+          }
+        },
+        plugins: [muLinePlugin]
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. LABORATORIO DE CURVAS H0 vs H1 Y POTENCIA (UNIDAD 5)
+    // -----------------------------------------------------------------------
+    let hypothesisChartInstance = null;
+
+    function updateHypothesisChart() {
+      const mu0 = 50;
+      const mu1 = parseFloat(document.getElementById('ht-mu1').value);
+      const n = parseInt(document.getElementById('ht-n').value, 10);
+      const alpha = parseFloat(document.getElementById('ht-alpha').value);
+      const sigma = parseFloat(document.getElementById('ht-sigma').value);
+
+      document.getElementById('ht-mu1-val').textContent = mu1.toFixed(1);
+      document.getElementById('ht-n-val').textContent = n;
+      document.getElementById('ht-alpha-val').textContent = alpha.toFixed(2);
+      document.getElementById('ht-sigma-val').textContent = sigma.toFixed(1);
+
+      const se = sigma / Math.sqrt(n);
+      const zCrit = normalInv(1 - alpha);
+      const vc = mu0 + zCrit * se;
+      const beta = normalCDF((vc - mu1) / se);
+      const power = 1 - beta;
+
+      document.getElementById('ht-vc-out').textContent = vc.toFixed(2);
+      document.getElementById('ht-alpha-out').textContent = `${(alpha * 100).toFixed(1)}%`;
+      document.getElementById('ht-beta-out').textContent = `${(beta * 100).toFixed(1)}%`;
+      document.getElementById('ht-power-out').textContent = `${(power * 100).toFixed(1)}%`;
+
+      const xMin = mu0 - 4 * se;
+      const xMax = Math.max(mu1 + 4 * se, vc + 3 * se);
+      const steps = 140;
+      const dx = (xMax - xMin) / steps;
+
+      const labels = [];
+      const h0Curve = [];
+      const h1Curve = [];
+      const alphaArea = [];
+      const betaArea = [];
+      const powerArea = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + i * dx;
+        labels.push(x.toFixed(2));
+        const y0 = normalPDF(x, mu0, se);
+        const y1 = normalPDF(x, mu1, se);
+        h0Curve.push(y0);
+        h1Curve.push(y1);
+        alphaArea.push(x >= vc ? y0 : null);
+        betaArea.push(x <= vc ? y1 : null);
+        powerArea.push(x >= vc ? y1 : null);
+      }
+
+      const ctx = document.getElementById('hypothesisChart').getContext('2d');
+      if (hypothesisChartInstance) hypothesisChartInstance.destroy();
+
+      const vcPlugin = {
+        id: 'vcLine',
+        afterDraw(chart) {
+          const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+          // Buscar índice más cercano a vc
+          let bestIdx = 0, minDiff = Infinity;
+          labels.forEach((lbl, idx) => {
+            const diff = Math.abs(parseFloat(lbl) - vc);
+            if (diff < minDiff) { minDiff = diff; bestIdx = idx; }
+          });
+          const xPos = x.getPixelForValue(bestIdx);
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.moveTo(xPos, top);
+          ctx.lineTo(xPos, bottom);
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText(`VC = ${vc.toFixed(2)}`, xPos + 6, top + 14);
+          ctx.restore();
+        }
+      };
+
+      hypothesisChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Distribución bajo H₀ (μ₀ = 50)',
+              data: h0Curve,
+              borderColor: '#475569',
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: `Distribución bajo H₁ (μ₁ = ${mu1.toFixed(1)})`,
+              data: h1Curve,
+              borderColor: '#0284c7',
+              borderWidth: 2.5,
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'Error Tipo I (α)',
+              data: alphaArea,
+              borderColor: 'transparent',
+              backgroundColor: 'rgba(244, 63, 94, 0.55)',
+              pointRadius: 0,
+              fill: 'origin'
+            },
+            {
+              label: 'Error Tipo II (β)',
+              data: betaArea,
+              borderColor: 'transparent',
+              backgroundColor: 'rgba(245, 158, 11, 0.35)',
+              pointRadius: 0,
+              fill: 'origin'
+            },
+            {
+              label: 'Potencia (1 - β)',
+              data: powerArea,
+              borderColor: 'transparent',
+              backgroundColor: 'rgba(37, 99, 235, 0.25)',
+              pointRadius: 0,
+              fill: 'origin'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 150 },
+          plugins: {
+            legend: { position: 'top', labels: { font: { size: 11, family: 'Plus Jakarta Sans' } } }
+          },
+          scales: {
+            x: {
+              ticks: { maxTicksLimit: 10, font: { size: 10, family: 'JetBrains Mono' } },
+              title: { display: true, text: 'Valores del promedio muestral X̄', font: { size: 11, weight: 'bold' } }
+            },
+            y: {
+              display: false
+            }
+          }
+        },
+        plugins: [vcPlugin]
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. LABORATORIO DE REGRESIÓN LINEAL SIMPLE (UNIDAD 6)
+    // -----------------------------------------------------------------------
+    const regressionDatasets = {
+      cobre: {
+        xLabel: 'Concentración de cobre (%)',
+        yLabel: 'Porcentaje de níquel (%)',
+        x: [1.4, 7.5, 8.5, 9, 9, 11, 13, 14, 14.5, 16, 17, 18, 20, 23],
+        y: [30, 25, 31.5, 27.5, 39.5, 38, 43, 49, 55, 48.5, 51, 64.5, 63, 68]
+      },
+      piezas: {
+        xLabel: 'Superficie de la pieza',
+        yLabel: 'Peso de la pieza',
+        x: [44.09, 36.67, 51.72, 36.04, 38.97, 61.4, 42.06, 53.33, 50.01],
+        y: [47.6, 45, 43.04, 56.8, 63.11, 68.7, 41.8, 34.3, 31.2]
+      },
+      banel: {
+        xLabel: 'Número de usuarios conectados',
+        yLabel: 'Tiempo de demora del sistema (s)',
+        x: [100, 151, 202, 204, 252, 307, 309],
+        y: [1.0, 1.2, 2.0, 2.1, 2.2, 2.5, 2.6]
+      },
+      nieve: {
+        xLabel: 'Contenido de agua nieve (cm)',
+        yLabel: 'Afluencia abril-junio (pulgadas)',
+        x: [23.1, 32.8, 31.8, 32.0, 30.4, 24.0, 39.5, 24.2],
+        y: [10.5, 16.7, 18.2, 17.0, 16.3, 10.5, 23.1, 12.4]
+      }
+    };
+
+    let excludePoint6 = false;
+    let regScatterInstance = null;
+    let regResidualInstance = null;
+
+    function computeOLS(xs, ys) {
+      const n = xs.length;
+      const meanX = xs.reduce((a, b) => a + b, 0) / n;
+      const meanY = ys.reduce((a, b) => a + b, 0) / n;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (let i = 0; i < n; i++) {
+        sxx += Math.pow(xs[i] - meanX, 2);
+        syy += Math.pow(ys[i] - meanY, 2);
+        sxy += (xs[i] - meanX) * (ys[i] - meanY);
+      }
+      const b1 = sxy / sxx;
+      const b0 = meanY - b1 * meanX;
+      const yHat = xs.map(x => b0 + b1 * x);
+      const residuals = ys.map((y, i) => y - yHat[i]);
+      const sse = residuals.reduce((acc, e) => acc + e * e, 0);
+      const ssr = syy - sse;
+      const r2 = ssr / syy;
+      const r = sxy / Math.sqrt(sxx * syy);
+      const s2 = sse / (n - 2);
+      const s = Math.sqrt(s2);
+      const seB1 = s / Math.sqrt(sxx);
+      const seB0 = s * Math.sqrt(1 / n + (meanX * meanX) / sxx);
+      const tB1 = b1 / seB1;
+      const pValB1 = 2 * (1 - tCDF(Math.abs(tB1), n - 2));
+
+      // Residuos estudentizados internos aproximados e_i / (s * sqrt(1 - h_ii))
+      const stdRes = residuals.map((e, i) => {
+        const hii = 1 / n + Math.pow(xs[i] - meanX, 2) / sxx;
+        return e / (s * Math.sqrt(Math.max(0.05, 1 - hii)));
+      });
+
+      return { n, meanX, meanY, sxx, syy, sxy, b0, b1, yHat, residuals, stdRes, sse, ssr, r2, r, s2, s, seB0, seB1, tB1, pValB1 };
+    }
+
+    function toggleOutlierPoint6() {
+      excludePoint6 = !excludePoint6;
+      const btnText = document.getElementById('toggle-outlier-text');
+      btnText.textContent = excludePoint6
+        ? 'Restaurar observación 6 (61.4; 68.7)'
+        : 'Excluir observación 6 (61.4; 68.7)';
+      loadRegressionDataset(false);
+    }
+
+    function loadRegressionDataset(resetToggle = true) {
+      const key = document.getElementById('reg-dataset').value;
+      const toggleBtn = document.getElementById('toggle-outlier-btn');
+
+      if (key === 'piezas') {
+        toggleBtn.classList.remove('hidden');
+        if (resetToggle) {
+          excludePoint6 = false;
+          document.getElementById('toggle-outlier-text').textContent = 'Excluir observación 6 (61.4; 68.7)';
+        }
+      } else {
+        toggleBtn.classList.add('hidden');
+        excludePoint6 = false;
+      }
+
+      const ds = regressionDatasets[key];
+      let xs = [...ds.x];
+      let ys = [...ds.y];
+      if (key === 'piezas' && excludePoint6) {
+        xs.splice(5, 1);
+        ys.splice(5, 1);
+      }
+
+      const stats = computeOLS(xs, ys);
+      const sign = stats.b1 >= 0 ? '+' : '-';
+      document.getElementById('reg-eq-out').textContent = `ŷ = ${stats.b0.toFixed(2)} ${sign} ${Math.abs(stats.b1).toFixed(3)}x`;
+      document.getElementById('reg-r2-out').textContent = `R² = ${(stats.r2 * 100).toFixed(1)}% (r = ${stats.r.toFixed(3)})`;
+      document.getElementById('reg-t-out').textContent = `T = ${stats.tB1.toFixed(2)} (p = ${stats.pValB1 < 0.0001 ? '< 0.0001' : stats.pValB1.toFixed(4)})`;
+      document.getElementById('reg-cent-out').textContent = `(${stats.meanX.toFixed(2)} ; ${stats.meanY.toFixed(2)}) · s = ${stats.s.toFixed(2)}`;
+
+      // Preparar puntos para scatter
+      const points = xs.map((x, i) => ({ x, y: ys[i] }));
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const padX = (maxX - minX) * 0.06;
+      const linePoints = [
+        { x: minX - padX, y: stats.b0 + stats.b1 * (minX - padX) },
+        { x: maxX + padX, y: stats.b0 + stats.b1 * (maxX + padX) }
+      ];
+
+      const ctxScatter = document.getElementById('regScatterChart').getContext('2d');
+      if (regScatterInstance) regScatterInstance.destroy();
+
+      regScatterInstance = new Chart(ctxScatter, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Observaciones (xᵢ, yᵢ)',
+              data: points,
+              backgroundColor: 'rgba(109, 40, 217, 0.85)',
+              borderColor: '#4c1d95',
+              pointRadius: 5.5,
+              pointHoverRadius: 7
+            },
+            {
+              label: 'Recta MCO ajustada',
+              data: linePoints,
+              type: 'line',
+              borderColor: '#0284c7',
+              borderWidth: 2.5,
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'Centroide (x̄, ȳ)',
+              data: [{ x: stats.meanX, y: stats.meanY }],
+              backgroundColor: '#f59e0b',
+              borderColor: '#b45309',
+              borderWidth: 2,
+              pointStyle: 'rectRot',
+              pointRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { size: 11, family: 'Plus Jakarta Sans' } } }
+          },
+          scales: {
+            x: { title: { display: true, text: ds.xLabel, font: { size: 11, weight: 'bold' } } },
+            y: { title: { display: true, text: ds.yLabel, font: { size: 11, weight: 'bold' } } }
+          }
+        }
+      });
+
+      // Gráfico de residuos estudentizados vs predichos
+      const resPoints = stats.yHat.map((yh, i) => ({ x: yh, y: stats.stdRes[i] }));
+      const minYh = Math.min(...stats.yHat);
+      const maxYh = Math.max(...stats.yHat);
+      const padYh = Math.max(0.5, (maxYh - minYh) * 0.08);
+
+      const ctxRes = document.getElementById('regResidualChart').getContext('2d');
+      if (regResidualInstance) regResidualInstance.destroy();
+
+      regResidualInstance = new Chart(ctxRes, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Residuos estudentizados',
+              data: resPoints,
+              backgroundColor: resPoints.map(p => Math.abs(p.y) > 2 ? '#e11d48' : '#1d4ed8'),
+              pointRadius: 5.5
+            },
+            {
+              label: 'Límite superior (+2)',
+              data: [{ x: minYh - padYh, y: 2 }, { x: maxYh + padYh, y: 2 }],
+              type: 'line',
+              borderColor: '#f43f5e',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0
+            },
+            {
+              label: 'Referencia cero',
+              data: [{ x: minYh - padYh, y: 0 }, { x: maxYh + padYh, y: 0 }],
+              type: 'line',
+              borderColor: '#94a3b8',
+              borderWidth: 1,
+              pointRadius: 0
+            },
+            {
+              label: 'Límite inferior (-2)',
+              data: [{ x: minYh - padYh, y: -2 }, { x: maxYh + padYh, y: -2 }],
+              type: 'line',
+              borderColor: '#f43f5e',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { title: { display: true, text: 'Valores predichos (ŷᵢ)', font: { size: 11, weight: 'bold' } } },
+            y: {
+              min: -3,
+              max: 3,
+              title: { display: true, text: 'Residuo estudentizado', font: { size: 11, weight: 'bold' } }
+            }
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. CALCULADORA ESTADÍSTICA INTERACTIVA
+    // -----------------------------------------------------------------------
+    function runMeanCalculator() {
+      const xbar = parseFloat(document.getElementById('calc-xbar').value);
+      const sd = parseFloat(document.getElementById('calc-sd').value);
+      const n = parseInt(document.getElementById('calc-n').value, 10);
+      const mu0 = parseFloat(document.getElementById('calc-mu0').value);
+      const alpha = parseFloat(document.getElementById('calc-alpha').value);
+      const type = document.getElementById('calc-type').value;
+
+      const out = document.getElementById('calc-mean-output');
+      if (isNaN(xbar) || isNaN(sd) || sd <= 0 || isNaN(n) || n < 2 || isNaN(mu0)) {
+        out.textContent = 'Error: verifica que los valores numéricos sean válidos (n >= 2 y desvío > 0).';
+        return;
+      }
+
+      const se = sd / Math.sqrt(n);
+      const statObs = (xbar - mu0) / se;
+      const isT = type.startsWith('t');
+      const df = n - 1;
+      const critTwo = isT ? tInv(1 - alpha / 2, df) : normalInv(1 - alpha / 2);
+      const li = xbar - critTwo * se;
+      const ls = xbar + critTwo * se;
+
+      let pVal = 0;
+      let altText = '';
+      if (type.endsWith('two')) {
+        pVal = isT ? 2 * (1 - tCDF(Math.abs(statObs), df)) : 2 * (1 - normalCDF(Math.abs(statObs)));
+        altText = `H1: mu != ${mu0} (bilateral)`;
+      } else if (type.endsWith('greater')) {
+        pVal = isT ? (1 - tCDF(statObs, df)) : (1 - normalCDF(statObs));
+        altText = `H1: mu > ${mu0} (unilateral derecha)`;
+      } else {
+        pVal = isT ? tCDF(statObs, df) : normalCDF(statObs);
+        altText = `H1: mu < ${mu0} (unilateral izquierda)`;
+      }
+
+      const decision = pVal <= alpha
+        ? `RECHAZAR H0 (p-valor = ${pVal.toFixed(4)} <= alpha = ${alpha})`
+        : `NO RECHAZAR H0 (p-valor = ${pVal.toFixed(4)} > alpha = ${alpha})`;
+
+      out.textContent =
+`Análisis de inferencia para una media (${isT ? `t-Student, gl = ${df}` : 'Normal estándar Z'})
+------------------------------------------------------------------
+Estimación puntual (x̄) : ${xbar.toFixed(4)}
+Error estándar (EE)      : ${se.toFixed(4)}
+IC bilateral (${((1 - alpha) * 100).toFixed(0)}%)       : [${li.toFixed(4)} ; ${ls.toFixed(4)}]
+
+Contraste de hipótesis   : ${altText}
+Estadístico observado    : ${isT ? 'T_obs' : 'Z_obs'} = ${statObs.toFixed(4)}
+p-valor                  : ${pVal < 0.0001 ? '< 0.0001' : pVal.toFixed(4)}
+Decisión                 : ${decision}`;
+    }
+
+    function runRegressionCalculator() {
+      const rawX = document.getElementById('calc-reg-x').value.trim().split(/[\s,;]+/).map(Number).filter(v => !isNaN(v));
+      const rawY = document.getElementById('calc-reg-y').value.trim().split(/[\s,;]+/).map(Number).filter(v => !isNaN(v));
+      const out = document.getElementById('calc-reg-output');
+
+      if (rawX.length < 3 || rawX.length !== rawY.length) {
+        out.textContent = 'Error: ambos vectores deben tener la misma cantidad de datos y al menos 3 pares (x, y).';
+        return;
+      }
+
+      const s = computeOLS(rawX, rawY);
+      const tCrit = tInv(0.975, s.n - 2);
+      const liB1 = s.b1 - tCrit * s.seB1;
+      const lsB1 = s.b1 + tCrit * s.seB1;
+
+      out.textContent =
+`Análisis de regresión lineal simple (n = ${s.n}, gl error = ${s.n - 2})
+------------------------------------------------------------------
+R² = ${s.r2.toFixed(4)}   |   r = ${s.r.toFixed(4)}   |   s² (CM Error) = ${s.s2.toFixed(4)}
+
+Coeficientes de regresión:
+Coef    Est.      E.E.      LI(95%)   LS(95%)   T         p-valor
+const   ${s.b0.toFixed(4).padEnd(9)} ${s.seB0.toFixed(4).padEnd(9)} -         -         -         -
+X       ${s.b1.toFixed(4).padEnd(9)} ${s.seB1.toFixed(4).padEnd(9)} ${liB1.toFixed(4).padEnd(9)} ${lsB1.toFixed(4).padEnd(9)} ${s.tB1.toFixed(2).padEnd(9)} ${s.pValB1 < 0.0001 ? '<0.0001' : s.pValB1.toFixed(4)}
+
+Cuadro de análisis de la varianza (ANOVA):
+F.V.      SC          gl    CM          F_obs
+Modelo    ${s.ssr.toFixed(4).padEnd(11)} 1     ${s.ssr.toFixed(4).padEnd(11)} ${(s.tB1 * s.tB1).toFixed(2)}
+Error     ${s.sse.toFixed(4).padEnd(11)} ${String(s.n - 2).padEnd(5)} ${s.s2.toFixed(4)}
+Total     ${s.syy.toFixed(4).padEnd(11)} ${s.n - 1}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. SIMULACRO DE SEGUNDO PARCIAL (PREGUNTAS REALES UTN-FRBA)
+    // -----------------------------------------------------------------------
+    const examQuestions = [
+      {
+        tag: 'Práctico 1 · Unidad 4 (TCL y combinación lineal)',
+        question: 'Cada bombón tiene chocolate $C \\sim N(10, 36)$ y avellanas $A \\sim N(7, 16)$ independientes. Si se arma una caja con 30 bombones y la caja vacía pesa $50\\text{ g}$ exactos, ¿cuál es la distribución del peso total $T$ de la caja?',
+        options: [
+          '$T \\sim N(560, 1560)$',
+          '$T \\sim N(560, 46850)$',
+          '$T \\sim N(510, 1560)$',
+          '$T \\sim N(560, 52)$'
+        ],
+        correct: 0,
+        explanation: 'Un bombón tiene $X = C + A \\sim N(10+7, 36+16) = N(17, 52)$. Para 30 bombones más la constante $50\\text{ g}$: $E(T) = 30(17) + 50 = 560\\text{ g}$ y $V(T) = 30(52) + 0 = 1560\\text{ g}^2$.'
+      },
+      {
+        tag: 'Práctico 2 · Unidad 4 (Estimación puntual)',
+        question: 'Dada una muestra aleatoria simple $X_1, \\dots, X_n$ de una distribución Exponencial de parámetro $\\lambda$ ($f(x;\\lambda) = \\lambda e^{-\\lambda x}$ para $x \\ge 0$), ¿cuál es el estimador de máxima verosimilitud $\\hat{\\lambda}_{\\text{EMV}}$?',
+        options: [
+          '$\\hat{\\lambda}_{\\text{EMV}} = \\bar{X}$',
+          '$\\hat{\\lambda}_{\\text{EMV}} = \\dfrac{1}{\\bar{X}}$',
+          '$\\hat{\\lambda}_{\\text{EMV}} = \\dfrac{n-1}{\\sum X_i}$',
+          '$\\hat{\\lambda}_{\\text{EMV}} = \\dfrac{1}{S^2}$'
+        ],
+        correct: 1,
+        explanation: 'La log-verosimilitud es $\\ln L(\\lambda) = n\\ln(\\lambda) - \\lambda \\sum x_i$. Al derivar respecto de $\\lambda$ e igualar a cero: $n/\\lambda - \\sum x_i = 0 \\implies \\hat{\\lambda}_{\\text{EMV}} = n / \\sum X_i = 1/\\bar{X}$.'
+      },
+      {
+        tag: 'Práctico 3 · Unidad 5 (Pruebas de hipótesis)',
+        question: 'En un laboratorio se testea $H_0: \\mu \\le 180$ vs. $H_1: \\mu > 180$ con $n = 24$ observaciones normales. La salida de R reporta $t = 0.81221$, $\\text{df} = 23$ y $\\text{p-value} = 0.2123$. ¿Cuál es la conclusión correcta con $\\alpha = 0.05$?',
+        options: [
+          'Se rechaza $H_0$ porque la media muestral es $185.62 > 180$.',
+          'No se rechaza $H_0$ porque el $p$-valor ($0.2123$) supera el nivel $\\alpha = 0.05$.',
+          'Se acepta $H_1$ con una confianza del $78.77\\%$.',
+          'Se rechaza $H_0$ porque $t_{\\text{obs}} > 0$.'
+        ],
+        correct: 1,
+        explanation: 'Aunque $\\bar{x} = 185.62$ sea mayor que $180$, esa diferencia puede deberse al azar muestral: como $p\\text{-valor} = 0.2123 > 0.05$, no hay evidencia estadísticamente significativa para rechazar $H_0$.'
+      },
+      {
+        tag: 'Práctico 4 · Unidad 6 (Regresión lineal simple)',
+        question: 'En un modelo de regresión lineal simple ajustado por mínimos cuadrados ordinarios se obtiene $SCE = 426.32$, $SCT = 2593.38$ y $n = 14$. ¿Qué porcentaje de la variabilidad total de $Y$ queda explicado por el modelo lineal?',
+        options: [
+          '$16.44\\%$',
+          '$83.56\\%$',
+          '$91.41\\%$',
+          '$35.53\\%$'
+        ],
+        correct: 1,
+        explanation: 'El coeficiente de determinación es $R^2 = 1 - \\dfrac{SCE}{SCT} = 1 - \\dfrac{426.32}{2593.38} = 1 - 0.1644 = 0.8356$, es decir, el $83.56\\%$ de la variabilidad de $Y$.'
+      },
+      {
+        tag: 'Teórico 1 · Unidad 4 (Error cuadrático medio)',
+        question: '¿Cuál es la relación exacta entre el Error Cuadrático Medio $ECM(\\hat{\\theta})$, la varianza $V(\\hat{\\theta})$ y el sesgo $B(\\hat{\\theta}) = E(\\hat{\\theta}) - \\theta$ de un estimador?',
+        options: [
+          '$ECM(\\hat{\\theta}) = V(\\hat{\\theta}) + B(\\hat{\\theta})$',
+          '$ECM(\\hat{\\theta}) = V(\\hat{\\theta}) + [B(\\hat{\\theta})]^2$',
+          '$ECM(\\hat{\\theta}) = [V(\\hat{\\theta})]^2 + B(\\hat{\\theta})$',
+          '$ECM(\\hat{\\theta}) = V(\\hat{\\theta}) - [B(\\hat{\\theta})]^2$'
+        ],
+        correct: 1,
+        explanation: 'Desarrollando $E[(\hat{\\theta} - \\theta)^2] = E[(\hat{\\theta} - E(\\hat{\\theta}) + E(\\hat{\\theta}) - \\theta)^2]$, el doble producto se anula y resulta $ECM(\\hat{\\theta}) = V(\\hat{\\theta}) + [B(\\hat{\\theta})]^2$.'
+      },
+      {
+        tag: 'Teórico 2 · Unidad 6 (Intervalos en regresión)',
+        question: 'Para un mismo valor de la variable regresora $x_0$, ¿cómo se comparan el intervalo de confianza para el valor medio esperado $E(Y \\mid x_0)$ y el intervalo de predicción para una nueva observación individual $Y_0$ al mismo nivel $1-\\alpha$?',
+        options: [
+          'Tienen exactamente la misma longitud.',
+          'El intervalo de predicción siempre tiene mayor amplitud que el intervalo de confianza.',
+          'El intervalo de confianza siempre tiene mayor amplitud que el intervalo de predicción.',
+          'Solo coinciden cuando $x_0 = 0$.'
+        ],
+        correct: 1,
+        explanation: 'El intervalo de predicción incorpora tanto la incertidumbre de estimar la recta media como la variabilidad propia $\\sigma^2$ de una observación individual nueva ($+1$ dentro de la raíz), por lo que siempre es más ancho.'
+      }
+    ];
+
+    let userAnswers = new Array(examQuestions.length).fill(null);
+
+    function renderExam() {
+      const container = document.getElementById('exam-questions-container');
+      container.innerHTML = '';
+
+      examQuestions.forEach((q, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-6 space-y-4 flex flex-col justify-between';
+
+        let optionsHtml = '';
+        q.options.forEach((opt, optIdx) => {
+          const selected = userAnswers[qIdx] === optIdx;
+          const isAnswered = userAnswers[qIdx] !== null;
+          let btnStyle = 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700';
+
+          if (isAnswered) {
+            if (optIdx === q.correct) {
+              btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+            } else if (selected && optIdx !== q.correct) {
+              btnStyle = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold';
+            } else {
+              btnStyle = 'bg-slate-50 border-slate-200 text-slate-400';
+            }
+          }
+
+          optionsHtml += `
+            <button onclick="selectExamOption(${qIdx}, ${optIdx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition-all flex items-center gap-3 ${btnStyle}">
+              <span class="w-6 h-6 rounded-lg border border-current flex items-center justify-center font-mono text-xs shrink-0">${String.fromCharCode(65 + optIdx)}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+
+        const feedbackHtml = userAnswers[qIdx] !== null
+          ? `<div class="p-3.5 rounded-xl text-xs leading-relaxed ${userAnswers[qIdx] === q.correct ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+               <strong>${userAnswers[qIdx] === q.correct ? 'Respuesta correcta:' : 'Revisión:'}</strong> ${q.explanation}
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">${q.tag}</span>
+            <p class="text-sm font-semibold text-slate-900 leading-relaxed">${qIdx + 1}. ${q.question}</p>
+            <div class="space-y-2 pt-1">${optionsHtml}</div>
+          </div>
+          ${feedbackHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === examQuestions[idx].correct ? 1 : 0), 0);
+      document.getElementById('exam-score').textContent = `${score} / ${examQuestions.length}`;
+
+      if (window.renderMathInElement) {
+        renderMathInElement(container, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }]
+        });
+      }
+    }
+
+    function selectExamOption(qIdx, optIdx) {
+      userAnswers[qIdx] = optIdx;
+      renderExam();
+    }
+
+    function resetExam() {
+      userAnswers = new Array(examQuestions.length).fill(null);
+      renderExam();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      simulateConfidenceIntervals();
+      updateHypothesisChart();
+      loadRegressionDataset();
+      runMeanCalculator();
+      runRegressionCalculator();
+      renderExam();
+    });
+  </script>
+</body>
+</html>
